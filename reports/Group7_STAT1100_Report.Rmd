@@ -20,10 +20,32 @@ In this project, we use a heart disease dataset to build a decision tree that pr
 **GitHub Repo Link:** [Click me to go to repo](https://github.com/mackcutlerdev/stat1100-heart-disease-prediction)
 
 #3. Data Preparation and Cleaning
-The dataset has 1025 rows of patient health information, such as age, sex, 
+The dataset has 1025 rows of patient health information, such as age, sex, cholesterol, chest pain tyep and maximum heart rate. The target column shows if the patient has heart disease (1) or not (0). Many rows were exact copies of other rows, so we removed them to make sure each patient is only counted once. 
+
+```{r load-clean}
+library(caret)
+library(rpart)
+library(rpart.plot)
+library(dplyr)
+
+#Load the original dataset
+heart_original <- read.csv(../heart_original.csv")
+
+#Remove duplicate rows and save the cleaned data 
+heart_cleaned <- distinct(heart_original)
+write.csv(heart_cleaned, "../heart_cleaned.csv", row.names = FALSE)
+```
 
 ##3.1. Data Cleaning Summary
-<!-- JULIE: Insert the cleaning summary and row counts -->
+```{r cleaning-summary}
+# Rows before and after removing duplicates 
+nrow(heart_original)
+nrow(heart_cleaned)
+
+#Number of patients in each class (0 = No_Disease, 1 = Disease)
+table(heart_cleaned$target)
+
+the original dataset had 1025 rows. After removing duplicates, 302 rows were left, so 723 duplicate rows were removed. In the cleaned data,, there are 164 patients have Disease and 138 have No_Disease
 
 ##3.2. Stratified Data Splitting
 <!-- VICTORIA: Insert part 2 code and explain the purpose of the stratified sampling with why the 80/20 split matters -->
