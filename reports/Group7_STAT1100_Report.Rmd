@@ -79,7 +79,7 @@ they tell us about heart disease prediction. -->
 
 #6. Conclusion
 <!-- EVERYONE: Contribute to the final interpretation -->
-JULIE: In this project, we built a decision tree to predict if a patient has heart disease. First, we cleaned the data by removing 723 duplicate rows, which left 302 unique patients. This step was important because duplicate rows could make the model look more accuurate than it really is. 
+In this project, we built a decision tree to predict if a patient has heart disease. First, we cleaned the data by removing 723 duplicate rows, which left 302 unique patients. This step was important because duplicate rows could make the model look more accuurate than it really is. 
 
 The best CP value was ---, and the most important variable in the tree was ---. On the test data, the model had an accuracy of --- %, a sensitivity of --- % and a specificity of --- %. 
 
