@@ -57,6 +57,14 @@ The original dataset had 1025 rows. After removing duplicates, 302 rows were lef
 
 ## 3.2. Stratified Data Splitting
 <!-- VICTORIA: Insert part 2 code and explain the purpose of the stratified sampling with why the 80/20 split matters -->
+#80/20 split is used to take 80% of the data to train and the remaining 20% to test the model. 
+
+set.seed(123)
+
+train_index <- createDataPartition (heart_cleaned$target, p=0.80, list=FALSE)
+
+train_data <-heart_cleaned[train_index,]
+test_data <- heart_cleaned[-train_index,]
 
 # 4. Decision Tree Model & Tuning
 <!-- MACK: Insert part 3 code here -->
