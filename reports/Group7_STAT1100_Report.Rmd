@@ -30,11 +30,11 @@ library(rpart.plot)
 library(dplyr)
 
 # Load the original dataset
-heart_original <- read.csv("../heart_original.csv")
+heart_original <- read.csv("../data/heart_original.csv")
 
 # Remove duplicate rows and save the cleaned data 
 heart_cleaned <- distinct(heart_original)
-write.csv(heart_cleaned, "../heart_cleaned.csv", row.names = FALSE)
+write.csv(heart_cleaned, "../data/heart_cleaned.csv", row.names = FALSE)
 
 # Turn target (0/1) into named classes
 heart_cleaned$target <- factor(heart_cleaned$target,
