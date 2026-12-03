@@ -110,8 +110,6 @@ rpart.plot(tuned_tree$finalModel)
 ```
 
 # 5. Model Testing and Performance Evaluation
-<!-- MABEL: Insert part 4 code here -->
-<!-- MABEL: Section #5 is entirely yours' so fill the points as you go, and reorganize if needed -->
 
 ## 5.1. Predictions on the Test Dataset
 ```{r test-predictions}
