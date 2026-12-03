@@ -1,0 +1,130 @@
+---
+title: "Group 7 STAT1100 Group Project"
+output:
+  pdf_document: default
+  html_document: default
+colorlinks: true
+urlcolor: blue
+---
+
+# 1. Introduction
+
+In this project, we use a heart disease dataset to build a decision tree that predicts whether a patient has heart disease (Disease) or not (No_Disease) by splitting the data into two parts: 80% to train the model and 20% to test it. We used 10-Fold Cross-Validation to find the best complexity parameter (CP). Finally we check how well the tree predicts heart disease on the test data. 
+
+# 2. Team Information
+
+| Full Name | Student ID | GitHub Username |
+| :--- | :---: | ---: |
+| Mack Cutler | 100429802 | mackcutlerdev |
+| Victoria Bae | 100450102 | VictoriaBae |
+| Mabel Milsted | 100415059  | lc3K1tty |
+| Julie Phan | 100461510 | juliehanphan-png |
+
+**GitHub Repo Link:** [Click me to go to repo](https://github.com/mackcutlerdev/stat1100-heart-disease-prediction)
+
+# 3. Data Preparation and Cleaning
+The dataset has 1025 rows of patient health information, such as age, sex, cholesterol, chest pain type and maximum heart rate. The target column shows if the patient has heart disease (1) or not (0). Many rows were exact copies of other rows, so we removed them to make sure each patient is only counted once. 
+
+```{r load-clean, warning = FALSE, message = FALSE}
+library(caret)
+library(rpart)
+library(rpart.plot)
+library(dplyr)
+
+# Load the original dataset
+heart_original <- read.csv("../data/heart_original.csv")
+
+# Remove duplicate rows and save the cleaned data 
+heart_cleaned <- distinct(heart_original)
+write.csv(heart_cleaned, "../data/heart_cleaned.csv", row.names = FALSE)
+
+# Turn target (0/1) into named classes
+heart_cleaned$target <- factor(heart_cleaned$target,
+                               levels = c(0,1),
+                               labels = c("No_Disease","Disease"))
+```
+
+## 3.1. Data Cleaning Summary
+```{r cleaning-summary, warning = FALSE}
+# Rows before and after removing duplicates 
+nrow(heart_original)
+nrow(heart_cleaned)
+
+# Number of patients in each class (0 = No_Disease, 1 = Disease)
+table(heart_cleaned$target)
+```
+
+The original dataset had 1025 rows. After removing duplicates, 302 rows were left, so 723 duplicate rows were removed. In the cleaned data, 164 patients have Disease and 138 patients have No_Disease. 
+
+## 3.2. Stratified Data Splitting
+```{r data-splitting, warning = FALSE}
+# 80/20 split is used to take 80% of the data to train 
+# and the remaining 20% to test the model. 
+set.seed(123)
+
+train_index <- createDataPartition (heart_cleaned$target, p=0.80, list=FALSE)
+
+train_data <-heart_cleaned[train_index,]
+test_data <- heart_cleaned[-train_index,]
+```
+
+# 4. Decision Tree Model & Tuning
+## 4.1. 10-Fold Cross-Validation
+Cross-validation resamples the dataset by randomly shuffling the training set into folds, and here we chose 10 folds. It trains the model on 9 of the folds (90% of the data) and tests it on the 1 fold left out (the other 10%). It does this 10 times so every fold gets a turn as the test fold, then averages the results.
+
+We do this to see how the model does on data it wasn't trained on, which helps us pick settings that avoid overfitting.
+```{r cross-validation, warning = FALSE}
+cv_settings <- trainControl(method = "cv", number = 10)
+```
+
+## 4.2. Complexity Parameter Optimizatoin
+Here we train our tree on the target variable using all the other variables in our training dataset. We set tuneLength to 10, so train() tries 10 different cp values (the complexity parameter). Each cp value is scored using the 10-fold cross-validation we set up above. This is to test 10 distinct levels across 10 unseen slices of data, to try to pinpoint the cp that captures real patterns and not memorizing random stuff.
+```{r complexity-parameter, warning = FALSE}
+set.seed(123)
+tuned_tree <- train(
+  target~.,
+  data = train_data,
+  method = "rpart",
+  trControl = cv_settings,
+  tuneLength = 10
+)
+```
+
+## 4.3. Optimization Line Diagram
+You can see in the diagram below that the most accurate cp value was about 0.05, with about 0.85 accuracy in its folding tests. Let's find the exact cp value:
+```{r cp-value}
+print(tuned_tree$bestTune)
+tuned_tree$results %>% filter(cp == tuned_tree$bestTune$cp)
+```
+Which shows us the best cp is 0.05705706 with an accuracy of 0.8483.
+```{r optimization-plot, warning = FALSE, fig.width = 6, fig.height = 4}
+plot(tuned_tree, main = "Cross-Validation Accuracy vs. Complexity Parameter")
+```
+
+At cp = 0 the tree can keep splitting, so it likely gets too complex and starts memorizing the training data, which brings accuracy down to about 0.81. Around 0.057 the tree is simple enough to pick up the real patterns, so accuracy peaks. After that the tree gets cut back so much that it's too simple, so accuracy drops to about 0.78 and then to about 0.65 at the highest cp value.
+
+## 4.4. Final Decision Tree Visualization
+You can see from our tree that the most important variable is chest pain type (cp), since it's the first split. In the training data, if cp is 1 or greater, about 80% of those patients had heart disease. If cp is less than 1, the tree then checks ca and thal. If ca is less than 1 and thal is less than 3, about 79% of those patients had heart disease. Otherwise the tree predicts no disease.
+```{r tree-visualization, warning = FALSE, fig.width = 6, fig.height = 4}
+rpart.plot(tuned_tree$finalModel)
+```
+
+# 5. Model Testing and Performance Evaluation
+<!-- MABEL: Insert part 4 code here -->
+<!-- MABEL: Section #5 is entirely yours' so fill the points as you go, and reorganize if needed -->
+
+## 5.1. Predictions on the Test Dataset
+
+## 5.2. Confusion Matrix
+
+## 5.3. Test Accuracy
+
+## 5.4. Sensitivity and Specificity
+
+# 6. Conclusion
+<!-- EVERYONE: Contribute to the final interpretation -->
+In this project, we built a decision tree to predict if a patient has heart disease. First, we cleaned the data by removing 723 duplicate rows, which left 302 unique patients. This step was important because duplicate rows could make the model look more accuurate than it really is. 
+
+The best CP value was **0.05705706**, and the most important variable in the tree was **cp (chest pain)**. On the test data, the model had an accuracy of --- %, a sensitivity of --- % and a specificity of --- %. 
+
+In a medical setting, a sensitivity is very important because missing a patient who really has heart disease can be dangerous. Overall, a simple decision tree can help doctors find patients who may need more tests, but it should not replace a doctor's decision. 
