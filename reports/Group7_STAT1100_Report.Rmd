@@ -110,21 +110,33 @@ rpart.plot(tuned_tree$finalModel)
 ```
 
 # 5. Model Testing and Performance Evaluation
-<!-- MABEL: Insert part 4 code here -->
-<!-- MABEL: Section #5 is entirely yours' so fill the points as you go, and reorganize if needed -->
 
 ## 5.1. Predictions on the Test Dataset
-
+```{r test-predictions}
+test_data <- read.csv("../data/test_data.csv")
+predictions <- predict(tuned_tree, newdata = test_data)
+```
 ## 5.2. Confusion Matrix
-
+```{r confusion-matrix}
+confusion_matrix <- table(Predicted = predictions, Actual = test_data$target)
+confusion_matrix
+```
 ## 5.3. Test Accuracy
-
+```{r test-accuracy}
+accuracy <- sum(diag(confusion_matrix))/sum(confusion_matrix)
+accuracy
+```
 ## 5.4. Sensitivity and Specificity
-
+```{r sensitivity-specificity}
+sensitivity <- 28/(28+4)
+specificity <- 15/(15+12)
+specificity
+```
+The decision tree has a sensitivity of 87.5%. It correctly identified 28 out of 32 patients with disease. This means the model was relatively successful at detecting Disease cases. The specificity was 55.6%. It correctly identified 15 of the 27 patients with No_Disease. The model was less successful with identifying patients without Disease with 12 No_Disease cases incorrectly classified as Disease. 
 # 6. Conclusion
-<!-- EVERYONE: Contribute to the final interpretation -->
 In this project, we built a decision tree to predict if a patient has heart disease. First, we cleaned the data by removing 723 duplicate rows, which left 302 unique patients. This step was important because duplicate rows could make the model look more accuurate than it really is. 
 
-The best CP value was **0.05705706**, and the most important variable in the tree was **cp (chest pain)**. On the test data, the model had an accuracy of --- %, a sensitivity of --- % and a specificity of --- %. 
+The best CP value was **0.05705706**, and the most important variable in the tree was **cp (chest pain)**. On the test data, the model had an (accuracy*100, 1)`%, a sensitivity of `r round(sensitivity*100,1)`% and a specificity of `r round(specificity*100, 1)`%. 
 
 In a medical setting, a sensitivity is very important because missing a patient who really has heart disease can be dangerous. Overall, a simple decision tree can help doctors find patients who may need more tests, but it should not replace a doctor's decision. 
+
